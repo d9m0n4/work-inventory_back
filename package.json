@@ -1,0 +1,23 @@
+{
+  "name": "work-inventory-server",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "api": "node --env-file=.env server/index.mjs",
+    "db:migrate": "node --env-file=.env server/migrate.mjs",
+    "db:import": "node --env-file=.env scripts/import-source-data.mjs",
+    "templates:build": "node scripts/build-import-templates.mjs",
+    "admin:password": "node scripts/set-admin-password.mjs"
+  },
+  "dependencies": {
+    "exceljs": "^4.4.0",
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "xlsx": "^0.18.5"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "packageManager": "pnpm@10.9.0"
+}
