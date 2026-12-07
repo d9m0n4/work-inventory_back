@@ -288,6 +288,12 @@ app.put('/api/tablets/:id', requireAdmin, async (req, res) => {
       retirement_reason=CASE WHEN $8='retired' THEN COALESCE(NULLIF($9,''),retirement_reason) ELSE NULL END, updated_at=now()
       WHERE id=$1 RETURNING id,brand,model,serial_number AS serial,inventory_number AS inventory,sim,status`,
     [req.params.id,input.brand,input.model,input.serial,input.inventory,department.rows[0].id,input.sim,nextStatus,input.statusReason.trim(),eventAt])
+    if (old.department_id !== department.rows[0].id) {
+      await client.query(`UPDATE employees e SET department_id=$2,updated_at=now()
+        FROM tablet_assignments a
+        WHERE a.tablet_id=$1 AND a.returned_at IS NULL AND a.employee_id=e.id
+          AND e.department_id IS DISTINCT FROM $2`, [req.params.id,department.rows[0].id])
+    }
     const changes = {}
     const pairs = [['brand',old.brand,input.brand],['model',old.model,input.model],['serial_number',old.serial_number,input.serial || null],['inventory_number',old.inventory_number,input.inventory || null],['department_id',old.department_id,department.rows[0].id],['sim',old.sim,input.sim || null],['status',old.status,nextStatus]]
     for (const [name,before,after] of pairs) if (before !== after) changes[name] = { old: before, new: after }
